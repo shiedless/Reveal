@@ -1,8 +1,5 @@
 export THEOS = $(HOME)/theos
 
-# Classic iOS jailbreak tweak (rootful). Injected into the game through
-# MobileSubstrate. Build with `make package`, or `make package install` to push
-# straight to a device set up in $THEOS_DEVICE_IP.
 TARGET := iphone:clang:latest:14.0
 ARCHS = arm64 arm64e
 DEBUG = 0

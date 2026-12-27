@@ -7,14 +7,9 @@
 
 namespace render {
 namespace {
-
 constexpr ImU32 kBoneColor = IM_COL32(255, 255, 255, 255);
 constexpr float kBoneThickness = 1.4f;
 
-// The figure as pairs of bone indices to connect. These are the standard UE4
-// mannequin joint indices, which ShadowTrackerExtra uses, head down through the
-// spine to the pelvis, then out to each limb. If a build renumbers its rig you
-// only touch this table, the rest of the drawing does not care what a bone means.
 struct BonePair {
     int a;
     int b;
@@ -28,8 +23,6 @@ constexpr BonePair kSkeleton[] = {
     {1, 56},  {56, 57}, {57, 58},                   // left leg
 };
 
-// The highest bone index the table touches. If a pose has fewer bones than this
-// it is not the rig we expect, so we skip it rather than index past the array.
 constexpr int kMaxBoneIndex = 64;
 
 }  // namespace
@@ -45,7 +38,6 @@ void DrawSkeletons(ImDrawList* drawList, float screenWidth, float screenHeight) 
         return;  // no camera yet, nothing to project against
     }
 
-    // Reused across actors so we are not reallocating a bone buffer every frame.
     std::vector<game::Vector> bones;
 
     for (const std::uintptr_t actor : game::Actors()) {
@@ -61,8 +53,6 @@ void DrawSkeletons(ImDrawList* drawList, float screenWidth, float screenHeight) 
                 game::WorldToScreen(*view, bones[pair.a], screenWidth, screenHeight);
             const std::optional<game::Vector2> to =
                 game::WorldToScreen(*view, bones[pair.b], screenWidth, screenHeight);
-            // Both ends have to be in front of the camera for the line to mean
-            // anything; one behind would draw a streak across the screen.
             if (!from || !to) {
                 continue;
             }

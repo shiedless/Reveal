@@ -1,19 +1,10 @@
-<h1 align="center">Reveal</h1>
+# Reveal
 
-<p align="center">a minimal skeleton ESP for UE4 games on iOS — draws a bone skeleton over the characters, and nothing else</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/engine-Unreal%20Engine%204-C7192E?style=for-the-badge" alt="engine">
-  <img src="https://img.shields.io/badge/platform-iOS%20arm64%20%2F%20arm64e-000000?style=for-the-badge" alt="platform">
-  <img src="https://img.shields.io/badge/render-Metal%20%2B%20ImGui-1f6feb?style=for-the-badge" alt="render">
-  <img src="https://img.shields.io/badge/scope-read--only-2ea043?style=for-the-badge" alt="scope">
-  <img src="https://img.shields.io/badge/license-MIT-2ea043?style=for-the-badge" alt="license">
-</p>
+a minimal skeleton ESP for UE4 games on iOS - draws a bone skeleton over the characters, and nothing else
 
 ---
 
 Reveal draws a bone skeleton over the characters in the level and nothing else.
-Small on purpose — the kind of codebase you can read start to finish in one sitting.
 
 Metal + Dear ImGui, drawn in a transparent overlay. Built as a Theos tweak.
 
@@ -21,7 +12,7 @@ Metal + Dear ImGui, drawn in a transparent overlay. Built as a Theos tweak.
 
 ## how it works
 
-Read the world, transform the bones, project, draw lines. That's the whole thing.
+Read the world, transform the bones, project, draw lines.
 
 ```mermaid
 flowchart LR
@@ -37,7 +28,7 @@ Four small pieces:
 
 | piece | what it does |
 |-------|--------------|
-| [`src/Game/Memory`](src/Game) | reads the game through `vm_read_overwrite` — read-only and fault-tolerant; a bad pointer gives a failed read instead of a crash |
+| [`src/Game/Memory`](src/Game) | reads the game through `vm_read_overwrite` - read-only and fault-tolerant; a bad pointer gives a failed read instead of a crash |
 | [`src/Game/World`](src/Game) | walks the engine: `GWorld` to the level to the actor list, the local camera, and each character's bone pose straight out of the skeletal mesh |
 | [`src/Render/Skeleton`](src/Render) | connects the bones into a figure and projects each joint to the screen |
 | [`src/Overlay`](src/Overlay) | the Metal/ImGui host plus the loader that brings it up and wires the show/hide gestures |
@@ -84,13 +75,3 @@ anything anywhere. Meant as a clean reference for how a UE4 iOS overlay fits
 together.
 
 MIT.
-
----
-
-<p align="center">
-  <sub>the notes behind this: <a href="https://github.com/shiedless/ios-ue4-re">ios-ue4-re</a> — seven write-ups on UE4 reversing on iOS, in reading order</sub>
-</p>
-
----
-
-<p align="center">— shiedless</p>

@@ -7,10 +7,6 @@
 
 namespace game {
 namespace {
-
-// A UE FTransform as it sits in memory: a rotation quaternion, then the
-// translation, then the scale. We only need the rotation and translation to lift
-// a bone from component space into world space.
 struct Transform {
     float rotation[4];      // x, y, z, w
     float translation[3];
@@ -18,14 +14,10 @@ struct Transform {
     float scale[3];
 };
 
-// Rotate `v` by the quaternion in `t` and add the translation. This is the
-// component-to-world step, done in-process so we never have to ask the engine
-// for a world-space bone.
 Vector ApplyTransform(const Transform& t, Vector v) noexcept
 {
     const float qx = t.rotation[0], qy = t.rotation[1], qz = t.rotation[2], qw = t.rotation[3];
 
-    // v' = v + 2 * cross(q.xyz, cross(q.xyz, v) + w * v)
     const float cx = qy * v.z - qz * v.y + qw * v.x;
     const float cy = qz * v.x - qx * v.z + qw * v.y;
     const float cz = qx * v.y - qy * v.x + qw * v.z;
@@ -37,9 +29,6 @@ Vector ApplyTransform(const Transform& t, Vector v) noexcept
     return out;
 }
 
-// A quick sanity test on a transform we just read. A live pose has a unit-length
-// rotation quaternion; a mesh caught mid-rebuild reads back nonsense, and this
-// rejects it before we draw a skeleton stretched across the screen.
 bool LooksLikeTransform(const Transform& t) noexcept
 {
     const float len = t.rotation[0] * t.rotation[0] + t.rotation[1] * t.rotation[1] +
@@ -47,7 +36,6 @@ bool LooksLikeTransform(const Transform& t) noexcept
     return std::isfinite(len) && len > 0.9f && len < 1.1f;
 }
 
-// The live UWorld*, following the direct global.
 std::uintptr_t WorldPtr() noexcept
 {
     const std::uintptr_t global = mem::Resolve(off::kGWorld);
@@ -70,7 +58,6 @@ std::optional<View> Camera() noexcept
     if (!instance) {
         return std::nullopt;
     }
-    // LocalPlayers[0]: read the array's data pointer, then the first element.
     const auto playersData = mem::ReadPointer(*instance + off::kLocalPlayers + off::kArrayData);
     if (!playersData) {
         return std::nullopt;
@@ -137,8 +124,6 @@ bool IsCharacter(std::uintptr_t actor) noexcept
     if (!mem::IsPlausiblePointer(actor)) {
         return false;
     }
-    // The cheap test: a character has a mesh component pointer, scenery does not.
-    // That is enough to filter the list before we do the heavier bone read.
     const auto mesh = mem::ReadPointer(actor + off::kMesh);
     return mesh.has_value();
 }
@@ -157,7 +142,6 @@ bool Bones(std::uintptr_t actor, std::vector<Vector>& out) noexcept
         return false;
     }
 
-    // Pick the current pose buffer, then read its {data, count}.
     const auto bufIndex = mem::Read<std::int32_t>(*mesh + off::kSpaceBasesIndex);
     const std::int32_t idx = (bufIndex && *bufIndex >= 0 && *bufIndex < 2) ? *bufIndex : 0;
     const std::uintptr_t slot =
@@ -169,10 +153,6 @@ bool Bones(std::uintptr_t actor, std::vector<Vector>& out) noexcept
         return false;
     }
 
-    // Read the whole bone-transform block in one syscall, then apply the
-    // component transform to each. Reading it bone by bone would be dozens of
-    // syscalls per character per frame, which is the difference between a smooth
-    // overlay and a slideshow.
     const auto n = static_cast<std::size_t>(*count);
     std::vector<Transform> raw(n);
     if (!mem::ReadRaw(*data, raw.data(), n * sizeof(Transform))) {
@@ -199,8 +179,6 @@ std::optional<Vector2> WorldToScreen(const View& view, Vector world, float scree
     const float sr = std::sin(view.rotation.roll * kDegToRad);
     const float cr = std::cos(view.rotation.roll * kDegToRad);
 
-    // The camera's basis, built the way UE's FRotationMatrix does: X forward,
-    // Y right, Z up.
     const Vector forward{cp * cy, cp * sy, sp};
     const Vector right{sp * sr * cy - cr * sy, sp * sr * sy + cr * cy, -sr * cp};
     const Vector up{-sp * cr * cy - sr * sy, -sp * cr * sy + sr * cy, cp * cr};
@@ -216,8 +194,6 @@ std::optional<Vector2> WorldToScreen(const View& view, Vector world, float scree
     const float sideways = delta.x * right.x + delta.y * right.y + delta.z * right.z;
     const float vertical = delta.x * up.x + delta.y * up.y + delta.z * up.z;
 
-    // A single scale from the horizontal FOV keeps both axes agreeing as the
-    // camera turns, which is what stops the skeleton sliding off its target.
     const float half = screenWidth * 0.5f;
     const float tanHalfFov = std::tan(view.fov * 0.5f * kDegToRad);
     if (tanHalfFov < 0.0001f) {

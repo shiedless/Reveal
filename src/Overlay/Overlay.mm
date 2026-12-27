@@ -7,8 +7,6 @@
 #include "imgui/imgui_impl_metal.h"
 #include "Render/Skeleton.hpp"
 
-// Whether the menu is up. Static because the loader flips it from a gesture
-// handler, and the render loop reads it every frame.
 static bool gMenuVisible = false;
 
 @interface Overlay () <MTKViewDelegate>
@@ -45,8 +43,6 @@ static bool gMenuVisible = false;
 
 - (void)loadView
 {
-    // Fill the key window and stay transparent, so the game shows through and only
-    // our lines and menu are drawn.
     CGRect frame = UIScreen.mainScreen.bounds;
     MTKView *view = [[MTKView alloc] initWithFrame:frame device:self.device];
     view.clearColor = MTLClearColorMake(0, 0, 0, 0);
@@ -94,8 +90,6 @@ static bool gMenuVisible = false;
     io.DisplayFramebufferScale = ImVec2(scale, scale);
     io.DeltaTime = 1.0f / 60.0f;
 
-    // The overlay only wants touches while the menu is showing; otherwise they
-    // pass through to the game.
     self.view.userInteractionEnabled = gMenuVisible;
 
     MTLRenderPassDescriptor *pass = view.currentRenderPassDescriptor;
@@ -108,7 +102,6 @@ static bool gMenuVisible = false;
     ImGui_ImplMetal_NewFrame(pass);
     ImGui::NewFrame();
 
-    // The skeletons go on the background draw list so they sit under the menu.
     render::DrawSkeletons(ImGui::GetBackgroundDrawList(), io.DisplaySize.x, io.DisplaySize.y);
 
     if (gMenuVisible) {
